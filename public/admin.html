@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #2c5282;
+            --danger-color: #e53e3e;
+            --success-color: #38a169;
+            --warning-color: #d69e2e;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --danger-color: #fc8181;
+            --success-color: #68d391;
+            --warning-color: #f6e05e;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .admin-badge {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+        
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-weight: 500;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Таблицы */
+        .table-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        /* Кнопки действий */
+        .action-btn {
+            padding: 0.25rem 0.75rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+        
+        .btn-view {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-edit {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-approve {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-reject {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        /* Пагинация */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color);
+        }
+        
+        /* Графики */
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .chart-title {
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">📚 Админ панель</a>
+            <div class="nav-links">
+                <span class="admin-badge">ADMIN</span>
+                <a href="/" class="nav-link">На сайт</a>
+                <a href="#" class="nav-link" onclick="logout()">Выйти</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <!-- Вкладки -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Дашборд</button>
+            <button class="tab" onclick="showTab('users')">👥 Пользователи</button>
+            <button class="tab" onclick="showTab('courses')">📚 Курсы</button>
+            <button class="tab" onclick="showTab('moderation')">⚖️ Модерация</button>
+            <button class="tab" onclick="showTab('logs')">📋 Логи</button>
+        </div>
+
+        <!-- Дашборд -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid" id="dashboardStats">
+                <!-- Статистика будет загружена здесь -->
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">Распределение курсов по категориям</h3>
+                <canvas id="categoryChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="table-container">
+                <h3 style="padding: 1.5rem; margin: 0; border-bottom: 1px solid var(--border-color);">
+                    Последние действия
+                </h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Пользователь</th>
+                            <th>Действие</th>
+                            <th>Детали</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentLogs">
+                        <!-- Логи будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Пользователи -->
+        <div id="users" class="tab-content">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                <input type="text" id="userSearch" placeholder="Поиск пользователей..." style="flex: 1;">
+                <select id="userRoleFilter">
+                    <option value="all">Все роли</option>
+                    <option value="user">Пользователи</option>
+                    <option value="moderator">Модераторы</option>
+                    <option value="admin">Администраторы</option>
+                </select>
+                <button onclick="loadUsers()" class="action-btn btn-view">Найти</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя пользователя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- Пользователи будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="usersPagination"></div>
+        </div>
+
+        <!-- Курсы -->
+        <div id="courses" class="tab-content">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                <input type="text" id="courseSearch" placeholder="Поиск курсов..." style="flex: 1;">
+                <select id="courseStatusFilter">
+                    <option value="all">Все статусы</option>
+                    <option value="published">Опубликованные</option>
+                    <option value="pending">На модерации</option>
+                    <option value="rejected">Отклоненные</option>
+                </select>
+                <button onclick="loadAdminCourses()" class="action-btn btn-view">Найти</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Автор</th>
+                            <th>Категория</th>
+                            <th>Статус</th>
+                            <th>Просмотры</th>
+                            <th>Подписки</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTable">
+                        <!-- Курсы будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="coursesPagination"></div>
+        </div>
+
+        <!-- Модерация -->
+        <div id="moderation" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название курса</th>
+                            <th>Автор</th>
+                            <th>Категория</th>
+                            <th>Дата создания</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moderationTable">
+                        <!-- Курсы на модерации будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Логи -->
+        <div id="logs" class="tab-content">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <input type="text" id="logSearch" placeholder="Поиск по логам..." style="flex: 1;">
+                <select id="logActionFilter">
+                    <option value="all">Все действия</option>
+                    <option value="login">Вход</option>
+                    <option value="logout">Выход</option>
+                    <option value="register">Регистрация</option>
+                    <option value="course_create">Создание курса</option>
+                    <option value="course_update">Обновление курса</option>
+                    <option value="course_delete">Удаление курса</option>
+                    <option value="user_create">Создание пользователя</option>
+                    <option value="user_update">Обновление пользователя</option>
+                    <option value="user_delete">Удаление пользователя</option>
+                    <option value="course_publish">Публикация курса</option>
+                    <option value="course_reject">Отклонение курса</option>
+                    <option value="profile_update">Обновление профиля</option>
+                    <option value="password_change">Смена пароля</option>
+                    <option value="enrollment">Подписка на курс</option>
+                    <option value="completion">Завершение курса</option>
+                    <option value="course_moderate">Модерация курса</option>
+                </select>
+                <input type="date" id="logStartDate">
+                <input type="date" id="logEndDate">
+                <button onclick="loadLogs()" class="action-btn btn-view">Найти</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Пользователь</th>
+                            <th>Роль</th>
+                            <th>Действие</th>
+                            <th>IP</th>
+                            <th>Детали</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTable">
+                        <!-- Логи будут загружены здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination" id="logsPagination"></div>
+        </div>
+    </main>
+
+    <!-- Модальные окна -->
+    <div class="modal-overlay hidden" id="moderationModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Модерация курса</h2>
+                <button class="close-modal" onclick="closeModerationModal()">×</button>
+            </div>
+            
+            <form id="moderationForm">
+                <input type="hidden" id="moderationCourseId">
+                
+                <div class="form-group">
+                    <label>Действие</label>
+                    <div>
+                        <label>
+                            <input type="radio" name="moderationAction" value="approve" checked>
+                            Одобрить публикацию
+                        </label>
+                    </div>
+                    <div>
+                        <label>
+                            <input type="radio" name="moderationAction" value="reject">
+                            Отклонить
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="moderationNotes">Примечания для автора</label>
+                    <textarea id="moderationNotes" placeholder="Укажите причину одобрения/отклонения..."></textarea>
+                </div>
+                
+                <button type="submit" class="action-btn btn-approve" style="width: 100%;">
+                    Применить решение
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let currentUser = null;
+        let currentTab = 'dashboard';
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAdminAuth();
+            loadDashboard();
+        });
+        
+        // Проверка прав администратора
+        async function checkAdminAuth() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    
+                    if (currentUser.role !== 'admin') {
+                        alert('Недостаточно прав для доступа к админ панели');
+                        window.location.href = '/';
+                    }
+                } else {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+                window.location.href = '/login';
+            }
+        }
+        
+        // Переключение вкладок
+        function showTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Загрузить данные для вкладки
+            switch(tabName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'courses':
+                    loadAdminCourses();
+                    break;
+                case 'moderation':
+                    loadModeration();
+                    break;
+                case 'logs':
+                    loadLogs();
+                    break;
+            }
+        }
+        
+        // Дашборд
+        async function loadDashboard() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/admin/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки статистики');
+                }
+                
+                const data = await response.json();
+                
+                // Обновляем статистику
+                document.getElementById('dashboardStats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value">${data.stats.totalUsers}</div>
+                        <div class="stat-label">Всего пользователей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-value">${data.stats.totalCourses}</div>
+                        <div class="stat-label">Всего курсов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-value">${data.stats.pendingCourses}</div>
+                        <div class="stat-label">На модерации</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value">${data.stats.todayLogins}</div>
+                        <div class="stat-label">Входов сегодня</div>
+                    </div>
+                `;
+                
+                // Отображаем логи
+                displayRecentLogs(data.recentLogs);
+                
+                // Строим график категорий
+                if (data.categoryStats && data.categoryStats.length > 0) {
+                    buildCategoryChart(data.categoryStats);
+                }
+                
+            } catch (error) {
+                console.error('Ошибка загрузки дашборда:', error);
+                document.getElementById('dashboardStats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-label">Ошибка загрузки</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // График категорий
+        function buildCategoryChart(categoryStats) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            // Удаляем старый график если есть
+            if (window.categoryChart) {
+                window.categoryChart.destroy();
+            }
+            
+            const labels = categoryStats.map(item => {
+                const categories = {
+                    programming: 'Программирование',
+                    design: 'Дизайн',
+                    marketing: 'Маркетинг',
+                    business: 'Бизнес',
+                    languages: 'Языки',
+                    cooking: 'Кулинария',
+                    sports: 'Спорт',
+                    music: 'Музыка',
+                    photography: 'Фотография',
+                    health: 'Здоровье',
+                    science: 'Наука',
+                    other: 'Другое'
+                };
+                return categories[item._id] || item._id;
+            });
+            
+            const data = categoryStats.map(item => item.count);
+            
+            window.categoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Количество курсов',
+                        data: data,
+                        backgroundColor: '#4a6fa5',
+                        borderColor: '#2c5282',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Логи
+        function displayRecentLogs(logs) {
+            const container = document.getElementById('recentLogs');
+            
+            if (!logs || logs.length === 0) {
+                container.innerHTML = '<tr><td colspan="4" style="text-align: center;">Логи отсутствуют</td></tr>';
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${new Date(log.timestamp).toLocaleString('ru-RU')}</td>
+                    <td>${log.userEmail || (log.userId && log.userId.email) || 'Система'}</td>
+                    <td>${getActionName(log.action)}</td>
+                    <td>${log.details ? JSON.stringify(log.details).substring(0, 50) + '...' : ''}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Пользователи
+        async function loadUsers(page = 1) {
+            try {
+                const search = document.getElementById('userSearch').value;
+                const role = document.getElementById('userRoleFilter').value;
+                
+                let url = `/api/admin/users?page=${page}&limit=20`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (role !== 'all') url += `&role=${role}`;
+                
+                const token = localStorage.getItem('token');
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки пользователей');
+                }
+                
+                const data = await response.json();
+                displayUsers(data.users);
+                displayPagination('usersPagination', data.pagination, loadUsers);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки пользователей:', error);
+                document.getElementById('usersTable').innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--danger-color);">
+                            Ошибка загрузки: ${error.message}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        function displayUsers(users) {
+            const container = document.getElementById('usersTable');
+            
+            if (!users || users.length === 0) {
+                container.innerHTML = '<tr><td colspan="6" style="text-align: center;">Пользователи не найдены</td></tr>';
+                return;
+            }
+            
+            container.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user._id.substring(0, 8)}...</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${getRoleName(user.role)}</td>
+                    <td>${new Date(user.createdAt).toLocaleDateString('ru-RU')}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewUserProfile('${user.username}')">👁️</button>
+                        ${user._id !== currentUser.id ? 
+                            `<button class="action-btn btn-delete" onclick="deleteUser('${user._id}')">🗑️</button>` : 
+                            ''
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Удаление пользователя
+        async function deleteUser(userId) {
+            if (!confirm('Вы уверены, что хотите удалить этого пользователя? Все его курсы также будут удалены.')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка удаления пользователя');
+                }
+                
+                const result = await response.json();
+                alert('Пользователь удален. Удалено курсов: ' + result.deletedCourses);
+                loadUsers();
+            } catch (error) {
+                console.error('Ошибка удаления пользователя:', error);
+                alert('Ошибка: ' + error.message);
+            }
+        }
+        
+        // Курсы (админ)
+        async function loadAdminCourses(page = 1) {
+            try {
+                const search = document.getElementById('courseSearch').value;
+                const status = document.getElementById('courseStatusFilter').value;
+                
+                let url = `/api/courses?page=${page}&limit=20&status=all`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (status !== 'all') url += `&status=${status}`;
+                
+                const token = localStorage.getItem('token');
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки курсов');
+                }
+                
+                const data = await response.json();
+                
+                displayAdminCourses(data.courses);
+                displayPagination('coursesPagination', data.pagination, loadAdminCourses);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки курсов:', error);
+                document.getElementById('coursesTable').innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: var(--danger-color);">
+                            Ошибка загрузки: ${error.message}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        function displayAdminCourses(courses) {
+            const container = document.getElementById('coursesTable');
+            
+            if (!courses || courses.length === 0) {
+                container.innerHTML = '<tr><td colspan="8" style="text-align: center;">Курсы не найдены</td></tr>';
+                return;
+            }
+            
+            container.innerHTML = courses.map(course => `
+                <tr>
+                    <td>${course.title}</td>
+                    <td>${course.author?.username || 'Неизвестно'}</td>
+                    <td>${getCategoryName(course.category)}</td>
+                    <td>${getStatusName(course.status)}</td>
+                    <td>${course.statistics.views}</td>
+                    <td>${course.statistics.enrollments}</td>
+                    <td>${new Date(course.createdAt).toLocaleDateString('ru-RU')}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewCourse('${course._id}')">👁️</button>
+                        <button class="action-btn btn-edit" onclick="editCourse('${course._id}')">✏️</button>
+                        <button class="action-btn btn-delete" onclick="deleteCourse('${course._id}')">🗑️</button>
+                        ${course.status === 'pending' ? 
+                            `<button class="action-btn btn-approve" onclick="moderateCourse('${course._id}', '${course.title}')">⚖️</button>` : 
+                            ''
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Модерация
+        async function loadModeration() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/courses/pending', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки курсов на модерацию');
+                }
+                
+                const data = await response.json();
+                displayModerationCourses(data.courses);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки курсов на модерацию:', error);
+                document.getElementById('moderationTable').innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--danger-color);">
+                            Ошибка загрузки: ${error.message}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        function displayModerationCourses(courses) {
+            const container = document.getElementById('moderationTable');
+            
+            if (!courses || courses.length === 0) {
+                container.innerHTML = '<tr><td colspan="5" style="text-align: center;">Нет курсов на модерации</td></tr>';
+                return;
+            }
+            
+            container.innerHTML = courses.map(course => `
+                <tr>
+                    <td>${course.title}</td>
+                    <td>${course.author?.username || 'Неизвестно'}</td>
+                    <td>${getCategoryName(course.category)}</td>
+                    <td>${new Date(course.createdAt).toLocaleDateString('ru-RU')}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewCourse('${course._id}')">👁️</button>
+                        <button class="action-btn btn-approve" onclick="moderateCourse('${course._id}', '${course.title}')">⚖️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Модерация курса
+        async function moderateCourse(courseId, courseTitle) {
+            document.getElementById('moderationCourseId').value = courseId;
+            document.getElementById('moderationNotes').value = '';
+            document.querySelector('input[name="moderationAction"][value="approve"]').checked = true;
+            
+            // Устанавливаем заголовок курса в модальном окне
+            document.querySelector('#moderationModal .modal-header h2').textContent = `Модерация курса: ${courseTitle}`;
+            
+            document.getElementById('moderationModal').classList.remove('hidden');
+        }
+        
+        function closeModerationModal() {
+            document.getElementById('moderationModal').classList.add('hidden');
+        }
+        
+        document.getElementById('moderationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const courseId = document.getElementById('moderationCourseId').value;
+            const action = document.querySelector('input[name="moderationAction"]:checked').value;
+            const notes = document.getElementById('moderationNotes').value;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/admin/courses/${courseId}/moderate`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action, notes })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка модерации курса');
+                }
+                
+                alert(`Курс ${action === 'approve' ? 'одобрен' : 'отклонен'}`);
+                closeModerationModal();
+                loadModeration();
+                loadAdminCourses();
+            } catch (error) {
+                console.error('Ошибка модерации:', error);
+                alert('Ошибка: ' + error.message);
+            }
+        });
+        
+        // Логи системы
+        async function loadLogs(page = 1) {
+            try {
+                const search = document.getElementById('logSearch').value;
+                const action = document.getElementById('logActionFilter').value;
+                const startDate = document.getElementById('logStartDate').value;
+                const endDate = document.getElementById('logEndDate').value;
+                
+                let url = `/api/admin/logs?page=${page}&limit=50`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (action !== 'all') url += `&action=${action}`;
+                if (startDate) url += `&startDate=${startDate}`;
+                if (endDate) url += `&endDate=${endDate}`;
+                
+                const token = localStorage.getItem('token');
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки логов');
+                }
+                
+                const data = await response.json();
+                displayLogs(data.logs);
+                displayPagination('logsPagination', data.pagination, loadLogs);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки логов:', error);
+                document.getElementById('logsTable').innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--danger-color);">
+                            Ошибка загрузки: ${error.message}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        function displayLogs(logs) {
+            const container = document.getElementById('logsTable');
+            
+            if (!logs || logs.length === 0) {
+                container.innerHTML = '<tr><td colspan="6" style="text-align: center;">Логи не найдены</td></tr>';
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${new Date(log.timestamp).toLocaleString('ru-RU')}</td>
+                    <td>${log.userEmail || (log.userId && log.userId.email) || 'Система'}</td>
+                    <td>${getRoleName(log.userRole)}</td>
+                    <td>${getActionName(log.action)}</td>
+                    <td>${log.ipAddress || ''}</td>
+                    <td title="${JSON.stringify(log.details || {})}">
+                        ${log.details ? JSON.stringify(log.details).substring(0, 30) + '...' : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Вспомогательные функции
+        function displayPagination(containerId, pagination, loadFunction) {
+            const container = document.getElementById(containerId);
+            const { page, pages } = pagination;
+            
+            let html = '';
+            
+            if (page > 1) {
+                html += `<button class="page-btn" onclick="${loadFunction.name}(${page - 1})">←</button>`;
+            }
+            
+            for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+                html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="${loadFunction.name}(${i})">${i}</button>`;
+            }
+            
+            if (page < pages) {
+                html += `<button class="page-btn" onclick="${loadFunction.name}(${page + 1})">→</button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        function getRoleName(role) {
+            const roles = {
+                user: 'Пользователь',
+                moderator: 'Модератор',
+                admin: 'Администратор'
+            };
+            return roles[role] || role;
+        }
+        
+        function getStatusName(status) {
+            const statuses = {
+                draft: 'Черновик',
+                pending: 'На модерации',
+                published: 'Опубликован',
+                rejected: 'Отклонен'
+            };
+            return statuses[status] || status;
+        }
+        
+        function getActionName(action) {
+            const actions = {
+                login: 'Вход в систему',
+                logout: 'Выход из системы',
+                register: 'Регистрация',
+                course_create: 'Создание курса',
+                course_update: 'Обновление курса',
+                course_delete: 'Удаление курса',
+                course_publish: 'Публикация курса',
+                course_reject: 'Отклонение курса',
+                course_moderate: 'Модерация курса',
+                user_create: 'Создание пользователя',
+                user_update: 'Обновление пользователя',
+                user_delete: 'Удаление пользователя',
+                profile_update: 'Обновление профиля',
+                password_change: 'Смена пароля',
+                enrollment: 'Подписка на курс',
+                completion: 'Завершение курса',
+                rating: 'Оценка курса'
+            };
+            return actions[action] || action;
+        }
+        
+        function getCategoryName(category) {
+            const categories = {
+                programming: 'Программирование',
+                design: 'Дизайн',
+                marketing: 'Маркетинг',
+                business: 'Бизнес',
+                languages: 'Языки',
+                cooking: 'Кулинария',
+                sports: 'Спорт',
+                music: 'Музыка',
+                photography: 'Фотография',
+                health: 'Здоровье',
+                science: 'Наука',
+                other: 'Другое'
+            };
+            return categories[category] || category;
+        }
+        
+        // Навигация
+        function viewUserProfile(username) {
+            window.open(`/profile/${username}`, '_blank');
+        }
+        
+        function viewCourse(id) {
+            window.open(`/course/${id}`, '_blank');
+        }
+        
+        function editCourse(id) {
+            window.open(`/edit-course/${id}`, '_blank');
+        }
+        
+        async function deleteCourse(id) {
+            if (!confirm('Вы уверены, что хотите удалить этот курс? Это действие нельзя отменить.')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/courses/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка удаления курса');
+                }
+                
+                alert('Курс удален');
+                loadAdminCourses();
+                loadModeration();
+            } catch (error) {
+                console.error('Ошибка удаления курса:', error);
+                alert('Ошибка: ' + error.message);
+            }
+        }
+        
+        // Выход
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        }
+        
+        // Установка сегодняшней даты в фильтры
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            const weekAgoStr = weekAgo.toISOString().split('T')[0];
+            
+            document.getElementById('logStartDate').value = weekAgoStr;
+            document.getElementById('logEndDate').value = today;
+        });
+    </script>
+</body>
+</html>

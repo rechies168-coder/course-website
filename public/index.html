@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Платформа курсов - Главная</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #2c5282;
+            --accent-color: #38b2ac;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --accent-color: #68d391;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Навигация */
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+        }
+        
+        /* Основной контент */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Поиск и фильтры */
+        .search-section {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+        
+        input, select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-secondary {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        /* Карточки курсов */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .course-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .course-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .course-content {
+            padding: 1.5rem;
+        }
+        
+        .course-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .course-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+        
+        .course-description {
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .course-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .author-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .course-stats {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        /* Пагинация */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Админ бадж */
+        .admin-badge {
+            background-color: #e53e3e;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        /* Утилиты */
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                📚 EduPlatform
+            </a>
+            
+            <div class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/" class="nav-link" id="myCoursesLink" onclick="showMyCourses(); return false;">Мои курсы</a>
+                <a href="#" class="nav-link hidden" id="createCourseLink" onclick="showCreateForm(); return false;">Создать курс</a>
+                
+                <div class="user-menu" id="userMenu">
+                    <div id="authButtons">
+                        <a href="/login" class="btn btn-secondary">Вход</a>
+                        <a href="/register" class="btn btn-primary">Регистрация</a>
+                    </div>
+                    
+                    <div class="hidden" id="userProfile">
+                        <img src="" alt="Аватар" class="avatar" id="userAvatar">
+                        <span id="userName"></span>
+                        <button class="btn btn-secondary" onclick="logout()">Выйти</button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="toggleTheme()" id="themeToggle">
+                    🌙
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <!-- Герой секция -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Изучайте новые навыки</h1>
+                <p>Тысячи курсов по программированию, дизайну, бизнесу и многому другому</p>
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="showCreateForm()" id="startCreatingBtn">
+                        Начать создавать курсы
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Поиск и фильтры -->
+        <section class="search-section">
+            <form class="search-form" onsubmit="searchCourses(event); return false;">
+                <div class="form-group">
+                    <label for="search">Поиск курсов</label>
+                    <input type="text" id="search" placeholder="Введите название, теги или автора...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Категория</label>
+                    <select id="category">
+                        <option value="all">Все категории</option>
+                        <option value="programming">Программирование</option>
+                        <option value="design">Дизайн</option>
+                        <option value="marketing">Маркетинг</option>
+                        <option value="business">Бизнес</option>
+                        <option value="languages">Языки</option>
+                        <option value="cooking">Кулинария</option>
+                        <option value="sports">Спорт</option>
+                        <option value="music">Музыка</option>
+                        <option value="photography">Фотография</option>
+                        <option value="health">Здоровье</option>
+                        <option value="science">Наука</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort">Сортировка</label>
+                    <select id="sort">
+                        <option value="-createdAt">Новые</option>
+                        <option value="createdAt">Старые</option>
+                        <option value="-statistics.views">Популярные</option>
+                        <option value="-statistics.enrollments">По подпискам</option>
+                        <option value="-statistics.avgRating">По рейтингу</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </form>
+        </section>
+
+        <!-- Результаты поиска -->
+        <section id="coursesSection">
+            <h2 style="margin-bottom: 1.5rem; color: var(--text-color);">Популярные курсы</h2>
+            <div class="courses-grid" id="coursesGrid">
+                <!-- Курсы будут загружены здесь -->
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <!-- Пагинация -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Форма создания курса (скрыта по умолчанию) -->
+    <div class="hidden" id="createFormContainer">
+        <!-- Содержимое формы будет загружено из предыдущего кода -->
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        
+        // Инициализация темы
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeToggle();
+        
+        // Проверка авторизации при загрузке
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            loadCourses();
+        });
+        
+        // Проверка авторизации
+        async function checkAuth() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    updateUIForUser();
+                } else {
+                    localStorage.removeItem('token');
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+            }
+        }
+        
+        // Обновление UI для авторизованного пользователя
+        function updateUIForUser() {
+            const authButtons = document.getElementById('authButtons');
+            const userProfile = document.getElementById('userProfile');
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            const startCreatingBtn = document.getElementById('startCreatingBtn');
+            const myCoursesLink = document.getElementById('myCoursesLink');
+            const createCourseLink = document.getElementById('createCourseLink');
+            
+            if (currentUser) {
+                authButtons.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                
+                userName.textContent = currentUser.username;
+                userAvatar.src = currentUser.avatar || '/uploads/avatars/default-avatar.svg';
+                
+                startCreatingBtn.textContent = 'Создать курс';
+                startCreatingBtn.onclick = showCreateForm;
+                
+                myCoursesLink.classList.remove('hidden');
+                createCourseLink.classList.remove('hidden');
+                
+                // Добавляем ссылку на профиль
+                userName.innerHTML = `<a href="/profile/${currentUser.username}" style="color: inherit; text-decoration: none;">${currentUser.username}</a>`;
+                
+                // Если админ - показываем ссылку на админ панель
+                if (currentUser.role === 'admin') {
+                    const adminLink = document.createElement('a');
+                    adminLink.href = '/admin';
+                    adminLink.className = 'nav-link';
+                    adminLink.innerHTML = '<span class="admin-badge">Админ</span>';
+                    document.querySelector('.nav-links').insertBefore(adminLink, document.querySelector('.user-menu'));
+                }
+            }
+        }
+        
+        // Выход
+        async function logout() {
+            localStorage.removeItem('token');
+            currentUser = null;
+            location.reload();
+        }
+        
+        // Переключение темы
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('theme', currentTheme);
+            updateThemeToggle();
+        }
+        
+        function updateThemeToggle() {
+            const toggle = document.getElementById('themeToggle');
+            toggle.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+        }
+        
+        // Загрузка курсов
+        async function loadCourses(page = 1) {
+            try {
+                const search = document.getElementById('search').value;
+                const category = document.getElementById('category').value;
+                const sort = document.getElementById('sort').value;
+                
+                let url = `/api/courses?page=${page}&limit=12&sort=${sort}`;
+                if (category !== 'all') url += `&category=${category}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                displayCourses(data.courses);
+                displayPagination(data.pagination);
+            } catch (error) {
+                console.error('Ошибка загрузки курсов:', error);
+                document.getElementById('coursesGrid').innerHTML = `
+                    <div class="loading">
+                        <p>Ошибка загрузки курсов</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Отображение курсов
+        function displayCourses(courses) {
+            const grid = document.getElementById('coursesGrid');
+            
+            if (courses.length === 0) {
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p>Курсы не найдены</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = courses.map(course => `
+                <div class="course-card">
+                    ${course.images && course.images.length > 0 ? 
+                        `<img src="${course.images[0].path}" alt="${course.title}" class="course-image">` :
+                        `<div class="course-image" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">📚</div>`
+                    }
+                    
+                    <div class="course-content">
+                        <span class="course-category">${getCategoryName(course.category)}</span>
+                        <h3 class="course-title">${course.title}</h3>
+                        <p class="course-description">${course.description}</p>
+                        
+                        <div class="course-meta">
+                            <div class="course-author">
+                                <img src="${course.author?.avatar || '/uploads/avatars/default-avatar.svg'}" 
+                                     alt="${course.author?.username || 'Неизвестно'}" 
+                                     class="author-avatar"
+                                     onclick="viewProfile('${course.author?.username || ''}')"
+                                     style="cursor: pointer;">
+                                <span>${course.author?.username || 'Неизвестно'}</span>
+                            </div>
+                            
+                            <div class="course-stats">
+                                <span>👁️ ${course.statistics.views}</span>
+                                <span>👥 ${course.statistics.enrollments}</span>
+                                <span>⭐ ${course.statistics.avgRating.toFixed(1)}</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" 
+                                onclick="viewCourse('${course._id}')">
+                            Смотреть курс
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Отображение пагинации
+        function displayPagination(pagination) {
+            const container = document.getElementById('pagination');
+            const { page, pages } = pagination;
+            
+            let html = '';
+            
+            if (page > 1) {
+                html += `<button class="page-btn" onclick="loadCourses(${page - 1})">←</button>`;
+            }
+            
+            for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+                html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="loadCourses(${i})">${i}</button>`;
+            }
+            
+            if (page < pages) {
+                html += `<button class="page-btn" onclick="loadCourses(${page + 1})">→</button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Поиск курсов
+        function searchCourses(event) {
+            event.preventDefault();
+            loadCourses(1);
+        }
+        
+        // Показать мои курсы
+        async function showMyCourses() {
+            if (!currentUser) {
+                alert('Войдите в систему');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/courses/my', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                // Скрыть поиск и показать только мои курсы
+                document.querySelector('.search-section').classList.add('hidden');
+                document.querySelector('h2').textContent = 'Мои курсы';
+                
+                displayCourses(data.courses);
+                document.getElementById('pagination').innerHTML = '';
+                
+                // Добавить кнопку "Все курсы"
+                const backButton = document.createElement('button');
+                backButton.className = 'btn btn-secondary';
+                backButton.textContent = '← Все курсы';
+                backButton.onclick = () => {
+                    location.reload();
+                };
+                
+                document.querySelector('h2').before(backButton);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки моих курсов:', error);
+            }
+        }
+        
+        // Показать форму создания
+        function showCreateForm() {
+            if (!currentUser) {
+                alert('Войдите в систему');
+                window.location.href = '/login';
+                return;
+            }
+            
+            window.location.href = '/create-course';
+        }
+        
+        // Просмотр профиля
+        function viewProfile(username) {
+            if (username) {
+                window.location.href = `/profile/${username}`;
+            }
+        }
+        
+        // Просмотр курса
+        function viewCourse(id) {
+            window.location.href = `/course/${id}`;
+        }
+        
+        // Вспомогательные функции
+        function getCategoryName(category) {
+            const categories = {
+                programming: 'Программирование',
+                design: 'Дизайн',
+                marketing: 'Маркетинг',
+                business: 'Бизнес',
+                languages: 'Языки',
+                cooking: 'Кулинария',
+                sports: 'Спорт',
+                music: 'Музыка',
+                photography: 'Фотография',
+                health: 'Здоровье',
+                science: 'Наука',
+                other: 'Другое'
+            };
+            return categories[category] || 'Другое';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #2c5282;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 0;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .profile-edit-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .profile-edit-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            background: white;
+        }
+        
+        .profile-details h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .sidebar {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .main-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .bio {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .course-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .course-item {
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .course-item h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Модальное окно редактирования */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .avatar-upload {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            border: 3px solid var(--primary-color);
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">📚 EduPlatform</a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="#" class="nav-link" onclick="loadUserCourses(); return false;">Мои курсы</a>
+                <a href="#" class="nav-link hidden" id="editProfileBtn" onclick="showEditModal(); return false;">Редактировать профиль</a>
+                <a href="#" class="nav-link" onclick="logout(); return false;">Выйти</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <div class="profile-header">
+            <button class="profile-edit-btn hidden" id="headerEditBtn" onclick="showEditModal(); return false;">
+                Редактировать профиль
+            </button>
+            
+            <div class="profile-info">
+                <img id="profileAvatar" src="/uploads/avatars/default-avatar.svg" alt="Аватар" class="profile-avatar">
+                <div class="profile-details">
+                    <h1 id="profileUsername"></h1>
+                    <p id="profileFullName"></p>
+                    <p id="profileEmail"></p>
+                    
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="coursesCount">0</span>
+                            <span class="stat-label">Курсов</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="enrollmentsCount">0</span>
+                            <span class="stat-label">Подписок</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="viewsCount">0</span>
+                            <span class="stat-label">Просмотров</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-grid">
+            <!-- Сайдбар -->
+            <aside class="sidebar">
+                <h3 class="section-title">Информация</h3>
+                <div class="bio" id="profileBio">
+                    Пользователь еще не добавил информацию о себе.
+                </div>
+                
+                <div class="form-group">
+                    <label>Тема интерфейса</label>
+                    <select id="themeSelect" onchange="changeTheme(this.value)">
+                        <option value="light">Светлая</option>
+                        <option value="dark">Темная</option>
+                    </select>
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="showEditModal(); return false;" style="width: 100%;">
+                        Редактировать профиль
+                    </button>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <button class="btn" onclick="showChangePassword(); return false;" style="width: 100%;">
+                        Сменить пароль
+                    </button>
+                </div>
+            </aside>
+            
+            <!-- Основной контент -->
+            <div class="main-content">
+                <h3 class="section-title">Курсы пользователя</h3>
+                <div class="course-list" id="userCourses">
+                    <!-- Курсы будут загружены здесь -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно редактирования -->
+    <div class="modal-overlay hidden" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Редактирование профиля</h2>
+                <button class="close-modal" onclick="closeEditModal()">×</button>
+            </div>
+            
+            <form id="editProfileForm">
+                <div class="avatar-upload">
+                    <img id="avatarPreview" src="/uploads/avatars/default-avatar.svg" alt="Аватар" class="avatar-preview">
+                    <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                    <button type="button" class="btn" onclick="document.getElementById('avatarUpload').click()">
+                        Загрузить новое фото
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editUsername">Имя пользователя</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editFullName">Полное имя</label>
+                    <input type="text" id="editFullName">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editBio">О себе</label>
+                    <textarea id="editBio" placeholder="Расскажите о себе..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Настройки уведомлений</label>
+                    <div>
+                        <input type="checkbox" id="notifyEmail">
+                        <label for="notifyEmail">Email уведомления</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" id="notifyCourseUpdates">
+                        <label for="notifyCourseUpdates">Обновления курсов</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Сохранить изменения
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно смены пароля -->
+    <div class="modal-overlay hidden" id="passwordModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Смена пароля</h2>
+                <button class="close-modal" onclick="closePasswordModal()">×</button>
+            </div>
+            
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Текущий пароль</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="newPassword">Новый пароль</label>
+                    <input type="password" id="newPassword" required>
+                    <small style="color: #666;">Минимум 6 символов</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmNewPassword">Подтвердите новый пароль</label>
+                    <input type="password" id="confirmNewPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Сменить пароль
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let profileUser = null;
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('themeSelect').value = currentTheme;
+            
+            await checkAuth();
+            loadProfile();
+        });
+        
+        // Проверка авторизации
+        async function checkAuth() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    
+                    // Показываем кнопки редактирования если это профиль текущего пользователя
+                    const username = window.location.pathname.split('/').pop();
+                    if (currentUser.username === username || username === 'profile') {
+                        document.getElementById('editProfileBtn').classList.remove('hidden');
+                        document.getElementById('headerEditBtn').classList.remove('hidden');
+                    }
+                } else {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+            }
+        }
+        
+        // Загрузка профиля
+        async function loadProfile() {
+            try {
+                let username = window.location.pathname.split('/').pop();
+                if (username === 'profile') {
+                    username = currentUser.username;
+                }
+                
+                const response = await fetch(`/api/users/profile/${username}`);
+                if (!response.ok) {
+                    throw new Error('Профиль не найден');
+                }
+                
+                const data = await response.json();
+                profileUser = data.user;
+                
+                // Обновляем UI
+                document.getElementById('profileUsername').textContent = profileUser.username;
+                document.getElementById('profileFullName').textContent = profileUser.fullName || '';
+                document.getElementById('profileEmail').textContent = profileUser.email;
+                document.getElementById('profileBio').textContent = profileUser.bio || 'Пользователь еще не добавил информацию о себе.';
+                document.getElementById('profileAvatar').src = profileUser.avatar || '/uploads/avatars/default-avatar.svg';
+                
+                // Статистика
+                document.getElementById('coursesCount').textContent = data.stats.totalCourses;
+                document.getElementById('enrollmentsCount').textContent = data.stats.totalEnrollments;
+                document.getElementById('viewsCount').textContent = data.stats.totalViews;
+                
+                // Загружаем курсы
+                displayUserCourses(data.courses);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки профиля:', error);
+                document.body.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <h2>Профиль не найден</h2>
+                        <p>${error.message}</p>
+                        <a href="/">Вернуться на главную</a>
+                    </div>
+                `;
+            }
+        }
+        
+        // Отображение курсов пользователя
+        function displayUserCourses(courses) {
+            const container = document.getElementById('userCourses');
+            
+            if (courses.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-color); opacity: 0.7;">
+                        <p>Пользователь еще не создал курсов</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = courses.map(course => `
+                <div class="course-item">
+                    <h3>${course.title}</h3>
+                    <p>${course.description.substring(0, 100)}...</p>
+                    <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
+                        <span>👁️ ${course.statistics.views}</span> • 
+                        <span>👥 ${course.statistics.enrollments}</span> • 
+                        <span>📅 ${new Date(course.createdAt).toLocaleDateString('ru-RU')}</span>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" 
+                            onclick="viewCourse('${course._id}')">
+                        Открыть курс
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Показать курсы текущего пользователя
+        async function loadUserCourses() {
+            if (!currentUser) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/courses/my', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                // Обновляем заголовок
+                document.querySelector('.section-title').textContent = 'Мои курсы';
+                
+                // Обновляем список курсов
+                displayUserCourses(data.courses);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки курсов:', error);
+            }
+        }
+        
+        // Модальное окно редактирования
+        function showEditModal() {
+            if (!currentUser || !profileUser || currentUser.username !== profileUser.username) {
+                alert('Вы можете редактировать только свой профиль');
+                return;
+            }
+            
+            // Заполняем форму
+            document.getElementById('editUsername').value = profileUser.username;
+            document.getElementById('editFullName').value = profileUser.fullName || '';
+            document.getElementById('editBio').value = profileUser.bio || '';
+            document.getElementById('avatarPreview').src = profileUser.avatar || '/uploads/avatars/default-avatar.svg';
+            document.getElementById('notifyEmail').checked = profileUser.preferences?.notifications?.email !== false;
+            document.getElementById('notifyCourseUpdates').checked = profileUser.preferences?.notifications?.courseUpdates !== false;
+            
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+        
+        // Сохранение изменений профиля
+        document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('username', document.getElementById('editUsername').value);
+            formData.append('fullName', document.getElementById('editFullName').value);
+            formData.append('bio', document.getElementById('editBio').value);
+            formData.append('preferences', JSON.stringify({
+                theme: currentTheme,
+                notifications: {
+                    email: document.getElementById('notifyEmail').checked,
+                    courseUpdates: document.getElementById('notifyCourseUpdates').checked
+                }
+            }));
+            
+            const avatarFile = document.getElementById('avatarUpload').files[0];
+            if (avatarFile) {
+                formData.append('avatar', avatarFile);
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/users/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    alert('Профиль обновлен');
+                    closeEditModal();
+                    loadProfile(); // Перезагружаем профиль
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Ошибка обновления профиля:', error);
+                alert('Ошибка сети');
+            }
+        });
+        
+        // Смена пароля
+        function showChangePassword() {
+            if (!currentUser || !profileUser || currentUser.username !== profileUser.username) {
+                alert('Вы можете менять пароль только своего профиля');
+                return;
+            }
+            
+            document.getElementById('passwordModal').classList.remove('hidden');
+        }
+        
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+        
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            
+            if (newPassword.length < 6) {
+                alert('Пароль должен содержать не менее 6 символов');
+                return;
+            }
+            
+            if (newPassword !== confirmNewPassword) {
+                alert('Пароли не совпадают');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/users/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                
+                if (response.ok) {
+                    alert('Пароль успешно изменен');
+                    closePasswordModal();
+                    document.getElementById('changePasswordForm').reset();
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Ошибка смены пароля:', error);
+                alert('Ошибка сети');
+            }
+        });
+        
+        // Смена темы
+        function changeTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            // Сохраняем в профиле если пользователь авторизован
+            if (currentUser && currentUser.username === profileUser?.username) {
+                saveThemePreference(theme);
+            }
+        }
+        
+        async function saveThemePreference(theme) {
+            try {
+                const token = localStorage.getItem('token');
+                await fetch('/api/users/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        preferences: {
+                            theme: theme,
+                            notifications: profileUser?.preferences?.notifications || {}
+                        }
+                    })
+                });
+            } catch (error) {
+                console.error('Ошибка сохранения темы:', error);
+            }
+        }
+        
+        // Выход
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        }
+        
+        // Просмотр курса
+        function viewCourse(id) {
+            window.location.href = `/course/${id}`;
+        }
+        
+        // Предпросмотр аватарки
+        document.getElementById('avatarUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>

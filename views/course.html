@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курс</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #2c5282;
+            --accent-color: #38b2ac;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --accent-color: #68d391;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* Заголовок курса */
+        .course-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .course-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: white;
+            color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-danger {
+            background-color: #e53e3e;
+            color: white;
+        }
+        
+        .course-meta {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+        
+        /* Контент курса */
+        .course-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        @media (min-width: 992px) {
+            .course-content {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        
+        .content-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        /* Теоретическая часть */
+        .theory-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .theory-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        /* Видео */
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            margin: 1rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        /* Тесты */
+        .test-section {
+            margin: 2rem 0;
+        }
+        
+        .question-block {
+            background-color: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option-label:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(74, 111, 165, 0.05);
+        }
+        
+        .option-label.selected {
+            border-color: var(--accent-color);
+            background-color: rgba(56, 178, 172, 0.1);
+        }
+        
+        .option-label.correct {
+            border-color: #38a169;
+            background-color: rgba(56, 161, 105, 0.1);
+        }
+        
+        .option-label.incorrect {
+            border-color: #e53e3e;
+            background-color: rgba(229, 62, 62, 0.1);
+        }
+        
+        .test-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 1rem 0;
+            transition: all 0.3s;
+        }
+        
+        .test-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Результаты теста */
+        .test-result {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            display: none;
+        }
+        
+        /* Информация о курсе */
+        .course-info {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-item {
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color);
+        }
+        
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: var(--bg-color);
+            border-radius: 20px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">📚 EduPlatform</a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="#" class="nav-link hidden" id="editCourseLink" onclick="editCourse()">Редактировать</a>
+                <a href="#" class="nav-link hidden" id="statsLink" onclick="showStats()">Статистика</a>
+                <a href="#" class="nav-link" onclick="goBack()">← Назад</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <!-- Заголовок курса -->
+        <div class="course-header">
+            <div class="course-actions">
+                <button class="btn btn-primary" id="enrollBtn" onclick="enrollCourse()">
+                    Подписаться на курс
+                </button>
+                <button class="btn btn-danger hidden" id="deleteBtn" onclick="deleteCourse()">
+                    Удалить курс
+                </button>
+            </div>
+            
+            <h1 id="courseTitle">Загрузка...</h1>
+            <p id="courseDescription"></p>
+            
+            <div class="course-meta">
+                <div class="meta-item">
+                    <span>📅</span>
+                    <span id="courseDate"></span>
+                </div>
+                <div class="meta-item">
+                    <span>🏷️</span>
+                    <span id="courseCategory"></span>
+                </div>
+                <div class="meta-item">
+                    <span>⏱️</span>
+                    <span id="courseDuration"></span>
+                </div>
+                <div class="meta-item">
+                    <span>📊</span>
+                    <span id="courseLevel"></span>
+                </div>
+            </div>
+            
+            <div class="author-info">
+                <img id="authorAvatar" src="" alt="Аватар" class="author-avatar">
+                <div>
+                    <div>Автор: <a href="#" id="authorLink" style="color: white; text-decoration: underline;">Загрузка...</a></div>
+                    <div id="authorStats"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Статистика курса (только для автора/админа) -->
+        <div class="content-section hidden" id="statsSection">
+            <h2 class="section-title">📊 Статистика курса</h2>
+            <div id="courseStats">
+                <!-- Статистика будет загружена здесь -->
+            </div>
+        </div>
+        
+        <!-- Основной контент -->
+        <div class="course-content">
+            <!-- Левая колонка -->
+            <div class="left-column">
+                <!-- Теоретическая часть -->
+                <div class="content-section">
+                    <h2 class="section-title">📚 Теоретическая часть</h2>
+                    <div id="theoryContent" class="theory-content">
+                        <p class="loading">Загрузка контента...</p>
+                    </div>
+                </div>
+                
+                <!-- Видео -->
+                <div class="content-section hidden" id="videoSection">
+                    <h2 class="section-title">🎥 Видео материал</h2>
+                    <div id="videoContainer" class="video-container"></div>
+                </div>
+                
+                <!-- Тесты -->
+                <div class="content-section hidden" id="testsSection">
+                    <h2 class="section-title">🧪 Тесты</h2>
+                    <div id="testsContainer">
+                        <!-- Тесты будут загружены здесь -->
+                    </div>
+                    <div id="testResult" class="test-result"></div>
+                </div>
+            </div>
+            
+            <!-- Правая колонка -->
+            <div class="right-column">
+                <!-- Информация о курсе -->
+                <div class="course-info">
+                    <h3>Информация о курсе</h3>
+                    
+                    <div class="info-item">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Статистика</div>
+                        <div>
+                            <span class="stat-badge">👁️ <span id="statsViews">0</span></span>
+                            <span class="stat-badge">👥 <span id="statsEnrollments">0</span></span>
+                            <span class="stat-badge">⭐ <span id="statsRating">0</span></span>
+                            <span class="stat-badge">✅ <span id="statsCompletions">0</span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Категория</div>
+                        <div id="infoCategory"></div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Теги</div>
+                        <div id="infoTags"></div>
+                    </div>
+                    
+                    <div class="info-item" id="requirementsItem">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Требования</div>
+                        <ul id="infoRequirements"></ul>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Статус</div>
+                        <div id="infoStatus"></div>
+                    </div>
+                </div>
+                
+                <!-- Ваш прогресс -->
+                <div class="course-info hidden" id="progressSection">
+                    <h3>Ваш прогресс</h3>
+                    <div style="margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Прогресс прохождения</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div style="height: 10px; background-color: var(--border-color); border-radius: 5px; overflow: hidden;">
+                            <div id="progressBar" style="height: 100%; width: 0%; background-color: var(--primary-color); transition: width 0.5s;"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="markAsCompleted()">
+                        Отметить как пройденный
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let course = null;
+        let currentUser = null;
+        let userAnswers = {};
+        let isEnrolled = false;
+        let userProgress = 0;
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            await loadCourse();
+        });
+        
+        // Проверка авторизации
+        async function checkAuth() {
+            try {
+                const token = localStorage.getItem('token');
+                if (token) {
+                    const response = await fetch('/api/auth/me', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        currentUser = data.user;
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+            }
+        }
+        
+        // Загрузка курса
+        async function loadCourse() {
+            try {
+                const courseId = window.location.pathname.split('/').pop();
+                const response = await fetch(`/api/courses/${courseId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Курс не найден');
+                }
+                
+                const data = await response.json();
+                course = data.course;
+                
+                updateCourseUI();
+                
+                // Проверяем подписку пользователя
+                if (currentUser) {
+                    checkEnrollment();
+                }
+                
+            } catch (error) {
+                console.error('Ошибка загрузки курса:', error);
+                document.body.innerHTML = `
+                    <div style="text-align: center; padding: 4rem;">
+                        <h2>Курс не найден</h2>
+                        <p>${error.message}</p>
+                        <a href="/" style="color: var(--primary-color);">Вернуться на главную</a>
+                    </div>
+                `;
+            }
+        }
+        
+        // Обновление UI курса
+        function updateCourseUI() {
+            // Основная информация
+            document.getElementById('courseTitle').textContent = course.title;
+            document.getElementById('courseDescription').textContent = course.description;
+            document.getElementById('courseDate').textContent = new Date(course.createdAt).toLocaleDateString('ru-RU');
+            document.getElementById('courseCategory').textContent = getCategoryName(course.category);
+            document.getElementById('courseDuration').textContent = course.estimatedTime ? `${course.estimatedTime} ч.` : 'Не указано';
+            document.getElementById('courseLevel').textContent = getLevelName(course.difficulty);
+            
+            // Автор
+            document.getElementById('authorAvatar').src = course.author?.avatar || '/uploads/avatars/default.png';
+            document.getElementById('authorLink').textContent = course.author?.username || 'Неизвестно';
+            document.getElementById('authorLink').href = `/profile/${course.author?.username}`;
+            document.getElementById('authorStats').textContent = `${course.author?.statistics?.coursesCreated || 0} курсов`;
+            
+            // Теоретическая часть
+            document.getElementById('theoryContent').innerHTML = course.content || '<p>Контент курса пока не добавлен.</p>';
+            
+            // Видео
+            if (course.youtubeUrl) {
+                const videoId = extractYouTubeId(course.youtubeUrl);
+                if (videoId) {
+                    document.getElementById('videoSection').classList.remove('hidden');
+                    document.getElementById('videoContainer').innerHTML = `
+                        <iframe src="https://www.youtube.com/embed/${videoId}" 
+                                title="YouTube видео"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                        </iframe>
+                    `;
+                }
+            }
+            
+            // Тесты
+            if (course.tests && course.tests.length > 0) {
+                document.getElementById('testsSection').classList.remove('hidden');
+                loadTests();
+            }
+            
+            // Информация о курсе
+            document.getElementById('statsViews').textContent = course.statistics.views;
+            document.getElementById('statsEnrollments').textContent = course.statistics.enrollments;
+            document.getElementById('statsRating').textContent = course.statistics.avgRating.toFixed(1);
+            document.getElementById('statsCompletions').textContent = course.statistics.completions || 0;
+            document.getElementById('infoCategory').textContent = getCategoryName(course.category);
+            document.getElementById('infoStatus').textContent = getStatusName(course.status);
+            
+            // Теги
+            if (course.tags && course.tags.length > 0) {
+                document.getElementById('infoTags').innerHTML = course.tags.map(tag => 
+                    `<span style="background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; margin-right: 0.5rem; font-size: 0.9rem;">${tag}</span>`
+                ).join('');
+            }
+            
+            // Требования
+            if (course.requirements && course.requirements.length > 0) {
+                document.getElementById('infoRequirements').innerHTML = course.requirements.map(req => 
+                    `<li>${req}</li>`
+                ).join('');
+            } else {
+                document.getElementById('requirementsItem').classList.add('hidden');
+            }
+            
+            // Права доступа
+            updatePermissions();
+        }
+        
+        // Проверка подписки
+        async function checkEnrollment() {
+            try {
+                if (!currentUser || !course) return;
+                
+                const isUserEnrolled = course.enrollments.some(
+                    enrollment => enrollment.userId?._id === currentUser.id
+                );
+                
+                if (isUserEnrolled) {
+                    isEnrolled = true;
+                    const enrollment = course.enrollments.find(
+                        e => e.userId?._id === currentUser.id
+                    );
+                    userProgress = enrollment?.progress || 0;
+                    
+                    updateEnrollmentUI();
+                }
+            } catch (error) {
+                console.error('Ошибка проверки подписки:', error);
+            }
+        }
+        
+        // Обновление UI подписки
+        function updateEnrollmentUI() {
+            const enrollBtn = document.getElementById('enrollBtn');
+            const progressSection = document.getElementById('progressSection');
+            
+            if (isEnrolled) {
+                enrollBtn.textContent = 'Вы подписаны';
+                enrollBtn.disabled = true;
+                enrollBtn.style.backgroundColor = '#38a169';
+                
+                progressSection.classList.remove('hidden');
+                document.getElementById('progressPercent').textContent = `${userProgress}%`;
+                document.getElementById('progressBar').style.width = `${userProgress}%`;
+            }
+        }
+        
+        // Подписка на курс
+        async function enrollCourse() {
+            if (!currentUser) {
+                alert('Войдите в систему чтобы подписаться на курс');
+                window.location.href = '/login';
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/courses/${course._id}/enroll`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('Вы успешно подписались на курс!');
+                    isEnrolled = true;
+                    userProgress = 0;
+                    updateEnrollmentUI();
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Ошибка подписки:', error);
+                alert('Ошибка сети');
+            }
+        }
+        
+        // Загрузка тестов
+        function loadTests() {
+            const container = document.getElementById('testsContainer');
+            userAnswers = {};
+            
+            if (!course.tests || course.tests.length === 0) {
+                container.innerHTML = '<p>Тесты пока не добавлены</p>';
+                return;
+            }
+            
+            container.innerHTML = course.tests.map((test, testIndex) => {
+                const isAuthor = currentUser && course.author?._id === currentUser.id;
+                
+                return `
+                    <div class="test-section">
+                        <h3>📝 ${test.title}</h3>
+                        ${test.questions.map((question, qIndex) => {
+                            const questionId = `test${testIndex}_q${qIndex}`;
+                            userAnswers[questionId] = null;
+                            
+                            return `
+                                <div class="question-block">
+                                    <div class="question-text">${qIndex + 1}. ${question.question}</div>
+                                    <div class="options-container">
+                                        ${question.options.map((option, oIndex) => `
+                                            <label class="option-label" id="label_${questionId}_${oIndex}">
+                                                <input type="radio" 
+                                                       name="${questionId}" 
+                                                       value="${oIndex}"
+                                                       onchange="selectAnswer('${questionId}', ${oIndex})">
+                                                <span>${option}</span>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                        
+                        <button class="test-btn" onclick="checkTest(${testIndex})">
+                            Проверить ответы
+                        </button>
+                        
+                        ${isAuthor ? `
+                            <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(56, 178, 172, 0.1); border-radius: 8px;">
+                                <strong>Статистика теста (для автора):</strong>
+                                <div>Попыток: ${test.attempts?.length || 0}</div>
+                                <div>Средний балл: ${test.attempts?.length ? 
+                                    (test.attempts.reduce((sum, attempt) => sum + (attempt.score / attempt.maxScore), 0) / test.attempts.length * 100).toFixed(1) : 
+                                    0}%</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Выбор ответа
+        function selectAnswer(questionId, answerIndex) {
+            userAnswers[questionId] = answerIndex;
+            
+            // Снимаем выделение со всех вариантов этого вопроса
+            const questionBlock = document.querySelector(`input[name="${questionId}"]`).closest('.question-block');
+            questionBlock.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected');
+            });
+            
+            // Выделяем выбранный вариант
+            const selectedLabel = document.getElementById(`label_${questionId}_${answerIndex}`);
+            selectedLabel.classList.add('selected');
+        }
+        
+        // Проверка теста
+        function checkTest(testIndex) {
+            const test = course.tests[testIndex];
+            let correct = 0;
+            let total = test.questions.length;
+            
+            // Проверяем ответы
+            test.questions.forEach((question, qIndex) => {
+                const questionId = `test${testIndex}_q${qIndex}`;
+                const userAnswer = userAnswers[questionId];
+                const correctAnswer = question.correctAnswer;
+                
+                // Подсвечиваем правильные/неправильные ответы
+                question.options.forEach((option, oIndex) => {
+                    const label = document.getElementById(`label_${questionId}_${oIndex}`);
+                    label.classList.remove('correct', 'incorrect');
+                    
+                    if (oIndex === correctAnswer) {
+                        label.classList.add('correct');
+                    }
+                    
+                    if (userAnswer === oIndex && userAnswer !== correctAnswer) {
+                        label.classList.add('incorrect');
+                    }
+                });
+                
+                // Считаем правильные ответы
+                if (userAnswer === correctAnswer) {
+                    correct++;
+                }
+            });
+            
+            // Показываем результаты
+            const percentage = Math.round((correct / total) * 100);
+            const resultDiv = document.getElementById('testResult');
+            
+            resultDiv.innerHTML = `
+                <h3>Результаты теста</h3>
+                <p>Правильных ответов: ${correct} из ${total}</p>
+                <p>Процент выполнения: ${percentage}%</p>
+                <p>${percentage >= 80 ? '🎉 Отлично!' : percentage >= 60 ? '👍 Хорошо!' : '📚 Есть над чем поработать!'}</p>
+            `;
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+            
+            // Сохраняем результат если пользователь подписан
+            if (isEnrolled && currentUser) {
+                saveTestResult(testIndex, correct, total);
+            }
+        }
+        
+        // Сохранение результата теста
+        async function saveTestResult(testIndex, score, maxScore) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/courses/${course._id}/test-result`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        testIndex,
+                        score,
+                        maxScore,
+                        answers: Object.keys(userAnswers).map(key => ({
+                            questionId: key,
+                            answer: userAnswers[key]
+                        }))
+                    })
+                });
+                
+                if (response.ok) {
+                    // Обновляем прогресс
+                    userProgress = Math.min(100, userProgress + 10);
+                    updateEnrollmentUI();
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения результата:', error);
+            }
+        }
+        
+        // Обновление прав доступа
+        function updatePermissions() {
+            const isAuthor = currentUser && course.author?._id === currentUser.id;
+            const isAdmin = currentUser?.role === 'admin';
+            
+            // Кнопки редактирования и удаления
+            if (isAuthor || isAdmin) {
+                document.getElementById('editCourseLink').classList.remove('hidden');
+                document.getElementById('statsLink').classList.remove('hidden');
+                document.getElementById('deleteBtn').classList.remove('hidden');
+            }
+            
+            // Кнопка подписки
+            if (isAuthor) {
+                document.getElementById('enrollBtn').style.display = 'none';
+            }
+        }
+        
+        //Редактирование курса
+        function editCourse() {
+            window.location.href = `/edit-course/${course._id}`;
+}
+        // Отображение статистики
+        function displayStats(stats) {
+            const container = document.getElementById('courseStats');
+            const statsSection = document.getElementById('statsSection');
+            
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.basicStats.views}</div>
+                        <div class="stat-label">Просмотров</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.enrollmentStats.total}</div>
+                        <div class="stat-label">Подписчиков</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.enrollmentStats.avgProgress}%</div>
+                        <div class="stat-label">Средний прогресс</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.enrollmentStats.completed}</div>
+                        <div class="stat-label">Завершили курс</div>
+                    </div>
+                </div>
+                
+                <h3>Прогресс студентов</h3>
+                <div style="margin: 1rem 0;">
+                    <div>Не начали: ${stats.enrollmentStats.notStarted}</div>
+                    <div>В процессе: ${stats.enrollmentStats.inProgress}</div>
+                    <div>Завершили: ${stats.enrollmentStats.completed}</div>
+                </div>
+                
+                <h3>Последние подписки</h3>
+                <div style="margin: 1rem 0;">
+                    ${stats.recentEnrollments.map(enrollment => `
+                        <div style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">
+                            <div>${enrollment.userId?.username || 'Аноним'}</div>
+                            <div style="font-size: 0.9rem; color: #666;">
+                                Подписался: ${new Date(enrollment.enrolledAt).toLocaleDateString('ru-RU')}
+                                • Прогресс: ${enrollment.progress}%
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            statsSection.classList.remove('hidden');
+            statsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Удаление курса
+        async function deleteCourse() {
+            if (!confirm('Вы уверены, что хотите удалить этот курс? Это действие нельзя отменить.')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/courses/${course._id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('Курс удален');
+                    window.location.href = '/';
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления курса:', error);
+                alert('Ошибка сети');
+            }
+        }
+        
+        // Отметить как пройденный
+        async function markAsCompleted() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/courses/${course._id}/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('Курс отмечен как пройденный!');
+                    userProgress = 100;
+                    updateEnrollmentUI();
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Ошибка завершения курса:', error);
+                alert('Ошибка сети');
+            }
+        }
+        
+        // Вспомогательные функции
+        function extractYouTubeId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+                /^([A-Za-z0-9_-]{11})$/
+            ];
+            
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            return null;
+        }
+        
+        function getCategoryName(category) {
+            const categories = {
+                programming: 'Программирование',
+                design: 'Дизайн',
+                marketing: 'Маркетинг',
+                business: 'Бизнес',
+                languages: 'Языки',
+                cooking: 'Кулинария',
+                sports: 'Спорт',
+                music: 'Музыка',
+                photography: 'Фотография',
+                health: 'Здоровье',
+                science: 'Наука',
+                other: 'Другое'
+            };
+            return categories[category] || category;
+        }
+        
+        function getLevelName(level) {
+            const levels = {
+                beginner: 'Начинающий',
+                intermediate: 'Средний',
+                advanced: 'Продвинутый'
+            };
+            return levels[level] || level;
+        }
+        
+        function getStatusName(status) {
+            const statuses = {
+                draft: 'Черновик',
+                pending: 'На модерации',
+                published: 'Опубликован',
+                rejected: 'Отклонен'
+            };
+            return statuses[status] || status;
+        }
+        
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+</body>
+</html>

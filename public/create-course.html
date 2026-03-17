@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание курса</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #2c5282;
+            --accent-color: #38b2ac;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --accent-color: #68d391;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        .form-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+        
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+            cursor: pointer;
+            background-color: var(--bg-color);
+        }
+        
+        .upload-area:hover {
+            background-color: var(--border-color);
+        }
+        
+        .test-section {
+            background-color: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .question-item {
+            background-color: var(--card-bg);
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .error-message {
+            background-color: rgba(229, 62, 62, 0.1);
+            color: #e53e3e;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: rgba(56, 161, 105, 0.1);
+            color: #38a169;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color);
+        }
+        
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .image-preview {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .cover-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .image-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: space-around;
+            padding: 5px;
+        }
+        
+        .image-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 2px 5px;
+        }
+        
+        .image-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .cover-select-btn {
+            background-color: var(--success-color);
+        }
+        
+        .remove-btn {
+            background-color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">📚 Создание курса</a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">На главную</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-container">
+            <h1 style="margin-bottom: 2rem; color: var(--primary-color);">Создание нового курса</h1>
+            
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+            
+            <form id="courseForm">
+                <!-- Основная информация -->
+                <div class="form-group">
+                    <label for="title">Название курса *</label>
+                    <input type="text" id="title" required placeholder="Введите название курса">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание курса *</label>
+                    <textarea id="description" required placeholder="Краткое описание курса (будет отображаться в списке курсов)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Категория *</label>
+                    <select id="category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="programming">Программирование</option>
+                        <option value="design">Дизайн</option>
+                        <option value="marketing">Маркетинг</option>
+                        <option value="business">Бизнес</option>
+                        <option value="languages">Языки</option>
+                        <option value="cooking">Кулинария</option>
+                        <option value="sports">Спорт</option>
+                        <option value="music">Музыка</option>
+                        <option value="photography">Фотография</option>
+                        <option value="health">Здоровье</option>
+                        <option value="science">Наука</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tags">Теги (через запятую)</label>
+                    <input type="text" id="tags" placeholder="Например: JavaScript, программирование, веб-разработка">
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">Теги помогают пользователям найти ваш курс</small>
+                </div>
+                
+                <!-- Теоретическая часть -->
+                <div class="form-group">
+                    <label for="content">Теоретическая часть *</label>
+                    <div style="margin-bottom: 1rem;">
+                        <button type="button" class="btn-secondary" onclick="insertText('content', '<h2>Заголовок</h2>')">Добавить заголовок</button>
+                        <button type="button" class="btn-secondary" onclick="insertText('content', '<p>Абзац текста</p>')">Добавить абзац</button>
+                        <button type="button" class="btn-secondary" onclick="insertText('content', '<ul><li>Элемент списка</li></ul>')">Добавить список</button>
+                        <button type="button" class="btn-secondary" onclick="insertText('content', '<strong>Жирный текст</strong>')">Жирный текст</button>
+                        <button type="button" class="btn-secondary" onclick="insertText('content', '<em>Курсив</em>')">Курсив</button>
+                    </div>
+                    <textarea id="content" required placeholder="Основное содержание курса. Можно использовать HTML разметку"></textarea>
+                </div>
+                
+                <!-- Изображения -->
+                <div class="form-group">
+                    <label>Изображения для курса</label>
+                    <div class="upload-area" onclick="document.getElementById('imagesUpload').click()">
+                        <div style="font-size: 3rem;">📷</div>
+                        <p>Нажмите для загрузки изображений</p>
+                        <p><small>Максимальный размер файла: 10MB. Поддерживаемые форматы: JPG, PNG, GIF, WebP</small></p>
+                        <p><small>Первое загруженное изображение станет обложкой курса</small></p>
+                        <input type="file" id="imagesUpload" multiple accept="image/*" style="display: none;">
+                    </div>
+                    <div id="uploadedImages" class="image-preview-container"></div>
+                </div>
+                
+                <!-- Видео -->
+                <div class="form-group">
+                    <label for="youtubeUrl">Ссылка на YouTube видео (необязательно)</label>
+                    <input type="text" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">Вставьте ссылку на видео с YouTube</small>
+                </div>
+                
+                <!-- Дополнительно -->
+                <div class="form-group">
+                    <label for="difficulty">Уровень сложности</label>
+                    <select id="difficulty">
+                        <option value="beginner">Начинающий</option>
+                        <option value="intermediate">Средний</option>
+                        <option value="advanced">Продвинутый</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="estimatedTime">Ориентировочное время прохождения (в часах)</label>
+                    <input type="number" id="estimatedTime" min="1" max="1000" placeholder="Например: 10">
+                </div>
+                
+                <!-- Тесты -->
+                <div id="testsSection">
+                    <h2 style="margin: 2rem 0 1rem; color: var(--primary-color);">Тесты (необязательно)</h2>
+                    
+                    <div id="testsContainer">
+                        <div class="test-section" id="test_0">
+                            <div class="form-group">
+                                <label for="testTitle_0">Название теста</label>
+                                <input type="text" id="testTitle_0" placeholder="Например: Проверочный тест по теме 1">
+                            </div>
+                            
+                            <div id="questions_0">
+                                <div class="question-item" id="question_0_0">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                        <h4>Вопрос 1</h4>
+                                        <button type="button" class="btn-secondary" onclick="removeQuestion('0_0')" style="padding: 0.5rem;">Удалить вопрос</button>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="questionText_0_0">Текст вопроса</label>
+                                        <input type="text" id="questionText_0_0" placeholder="Введите текст вопроса">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>Варианты ответов *</label>
+                                        <input type="text" placeholder="Вариант ответа 1" id="option_0_0_0" required>
+                                        <input type="text" placeholder="Вариант ответа 2" id="option_0_0_1" required style="margin-top: 0.5rem;">
+                                        <input type="text" placeholder="Вариант ответа 3" id="option_0_0_2" required style="margin-top: 0.5rem;">
+                                        <input type="text" placeholder="Вариант ответа 4" id="option_0_0_3" required style="margin-top: 0.5rem;">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="correctAnswer_0_0">Правильный ответ</label>
+                                        <select id="correctAnswer_0_0" required>
+                                            <option value="0">Вариант 1</option>
+                                            <option value="1">Вариант 2</option>
+                                            <option value="2">Вариант 3</option>
+                                            <option value="3">Вариант 4</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 1rem 0;">
+                                <button type="button" class="btn-secondary" onclick="addQuestion(0)">+ Добавить еще вопрос</button>
+                                <button type="button" class="btn-secondary" onclick="removeTest(0)" style="background-color: #e53e3e; color: white;">Удалить тест</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn-secondary" onclick="addTest()" style="margin-top: 1rem;">+ Добавить еще тест</button>
+                </div>
+                
+                <!-- Кнопки отправки -->
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn-primary">Опубликовать курс</button>
+                    <button type="button" class="btn-secondary" onclick="window.location.href='/'">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        let testCounter = 1;
+        let questionCounters = { 0: 1 };
+        let uploadedImages = [];
+        let coverImageIndex = 0;
+        
+        // Проверка авторизации
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Для создания курса необходимо войти в систему');
+                window.location.href = '/login';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+                window.location.href = '/login';
+            }
+            
+            // Обработка загрузки изображений
+            document.getElementById('imagesUpload').addEventListener('change', handleImageUpload);
+        });
+        
+        // Вставка текста в текстовое поле
+        function insertText(textareaId, text) {
+            const textarea = document.getElementById(textareaId);
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            
+            textarea.value = textarea.value.substring(0, start) + 
+                            text + 
+                            textarea.value.substring(end);
+            
+            textarea.focus();
+            textarea.setSelectionRange(start + text.length, start + text.length);
+        }
+        
+        // Загрузка изображений
+        async function handleImageUpload(event) {
+            const files = event.target.files;
+            if (!files.length) return;
+            
+            const container = document.getElementById('uploadedImages');
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // Превью изображения
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgIndex = uploadedImages.length;
+                    const isCover = uploadedImages.length === 0; // Первое изображение - обложка
+                    
+                    const imgDiv = document.createElement('div');
+                    imgDiv.className = 'image-preview';
+                    imgDiv.dataset.index = imgIndex;
+                    
+                    imgDiv.innerHTML = `
+                        <img src="${e.target.result}" alt="${file.name}">
+                        ${isCover ? '<div class="cover-badge">ОБЛОЖКА</div>' : ''}
+                        <div class="image-actions">
+                            <button type="button" class="image-btn cover-select-btn" onclick="setAsCover(${imgIndex})">
+                                ${isCover ? '✓ Обложка' : 'Сделать обложкой'}
+                            </button>
+                            <button type="button" class="image-btn remove-btn" onclick="removeImage(${imgIndex})">
+                                Удалить
+                            </button>
+                        </div>
+                        <div style="position: absolute; bottom: 40px; left: 5px; background: rgba(0,0,0,0.7); color: white; padding: 2px 5px; border-radius: 3px; font-size: 0.8rem;">
+                            ${file.name}
+                        </div>
+                    `;
+                    container.appendChild(imgDiv);
+                    
+                    if (isCover) {
+                        coverImageIndex = imgIndex;
+                    }
+                };
+                reader.readAsDataURL(file);
+                
+                uploadedImages.push({
+                    file: file,
+                    isCover: uploadedImages.length === 0
+                });
+            }
+        }
+        
+        // Установить обложку
+        function setAsCover(index) {
+            // Снимаем пометку обложки со всех изображений
+            document.querySelectorAll('.cover-badge').forEach(badge => {
+                badge.remove();
+            });
+            
+            document.querySelectorAll('.cover-select-btn').forEach(btn => {
+                btn.textContent = 'Сделать обложкой';
+            });
+            
+            // Устанавливаем обложку на выбранное изображение
+            const imgDiv = document.querySelector(`.image-preview[data-index="${index}"]`);
+            if (imgDiv) {
+                imgDiv.querySelector('.cover-select-btn').textContent = '✓ Обложка';
+                imgDiv.insertAdjacentHTML('afterbegin', '<div class="cover-badge">ОБЛОЖКА</div>');
+                coverImageIndex = index;
+            }
+            
+            // Обновляем данные
+            uploadedImages.forEach((img, i) => {
+                img.isCover = i === index;
+            });
+        }
+        
+        // Удалить изображение
+        function removeImage(index) {
+            // Удаляем из массива
+            uploadedImages.splice(index, 1);
+            
+            // Удаляем элемент из DOM
+            const imgDiv = document.querySelector(`.image-preview[data-index="${index}"]`);
+            if (imgDiv) {
+                imgDiv.remove();
+            }
+            
+            // Обновляем индексы
+            document.querySelectorAll('.image-preview').forEach((div, i) => {
+                div.dataset.index = i;
+                const btns = div.querySelectorAll('button');
+                btns[0].setAttribute('onclick', `setAsCover(${i})`);
+                btns[1].setAttribute('onclick', `removeImage(${i})`);
+            });
+            
+            // Если удалили обложку и есть другие изображения, делаем первое обложкой
+            if (coverImageIndex === index && uploadedImages.length > 0) {
+                setAsCover(0);
+            }
+        }
+        
+        // Управление тестами
+        function addTest() {
+            const testsContainer = document.getElementById('testsContainer');
+            const newTestId = testCounter++;
+            questionCounters[newTestId] = 1;
+            
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test-section';
+            testDiv.id = `test_${newTestId}`;
+            testDiv.innerHTML = `
+                <div class="form-group">
+                    <label for="testTitle_${newTestId}">Название теста</label>
+                    <input type="text" id="testTitle_${newTestId}" placeholder="Например: Проверочный тест по теме 1">
+                </div>
+                
+                <div id="questions_${newTestId}">
+                    <div class="question-item" id="question_${newTestId}_0">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4>Вопрос 1</h4>
+                            <button type="button" class="btn-secondary" onclick="removeQuestion('${newTestId}_0')" style="padding: 0.5rem;">Удалить вопрос</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="questionText_${newTestId}_0">Текст вопроса</label>
+                            <input type="text" id="questionText_${newTestId}_0" placeholder="Введите текст вопроса">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Варианты ответов *</label>
+                            <input type="text" placeholder="Вариант ответа 1" id="option_${newTestId}_0_0" required>
+                            <input type="text" placeholder="Вариант ответа 2" id="option_${newTestId}_0_1" required style="margin-top: 0.5rem;">
+                            <input type="text" placeholder="Вариант ответа 3" id="option_${newTestId}_0_2" required style="margin-top: 0.5rem;">
+                            <input type="text" placeholder="Вариант ответа 4" id="option_${newTestId}_0_3" required style="margin-top: 0.5rem;">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="correctAnswer_${newTestId}_0">Правильный ответ</label>
+                            <select id="correctAnswer_${newTestId}_0" required>
+                                <option value="0">Вариант 1</option>
+                                <option value="1">Вариант 2</option>
+                                <option value="2">Вариант 3</option>
+                                <option value="3">Вариант 4</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <button type="button" class="btn-secondary" onclick="addQuestion(${newTestId})">+ Добавить еще вопрос</button>
+                    <button type="button" class="btn-secondary" onclick="removeTest(${newTestId})" style="background-color: #e53e3e; color: white;">Удалить тест</button>
+                </div>
+            `;
+            
+            testsContainer.appendChild(testDiv);
+        }
+        
+        function addQuestion(testId) {
+            const questionsContainer = document.getElementById(`questions_${testId}`);
+            const questionNumber = questionCounters[testId]++;
+            const questionId = `${testId}_${questionNumber}`;
+            
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-item';
+            questionDiv.id = `question_${questionId}`;
+            questionDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4>Вопрос ${questionNumber + 1}</h4>
+                    <button type="button" class="btn-secondary" onclick="removeQuestion('${questionId}')" style="padding: 0.5rem;">Удалить вопрос</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="questionText_${questionId}">Текст вопроса</label>
+                    <input type="text" id="questionText_${questionId}" placeholder="Введите текст вопроса">
+                </div>
+                
+                <div class="form-group">
+                    <label>Варианты ответов *</label>
+                    <input type="text" placeholder="Вариант ответа 1" id="option_${questionId}_0" required>
+                    <input type="text" placeholder="Вариант ответа 2" id="option_${questionId}_1" required style="margin-top: 0.5rem;">
+                    <input type="text" placeholder="Вариант ответа 3" id="option_${questionId}_2" required style="margin-top: 0.5rem;">
+                    <input type="text" placeholder="Вариант ответа 4" id="option_${questionId}_3" required style="margin-top: 0.5rem;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="correctAnswer_${questionId}">Правильный ответ</label>
+                    <select id="correctAnswer_${questionId}" required>
+                        <option value="0">Вариант 1</option>
+                        <option value="1">Вариант 2</option>
+                        <option value="2">Вариант 3</option>
+                        <option value="3">Вариант 4</option>
+                    </select>
+                </div>
+            `;
+            
+            questionsContainer.appendChild(questionDiv);
+        }
+        
+        function removeTest(testId) {
+            const testElement = document.getElementById(`test_${testId}`);
+            if (document.querySelectorAll('.test-section').length > 1) {
+                testElement.remove();
+                delete questionCounters[testId];
+            } else {
+                alert('Должен остаться хотя бы один тест');
+            }
+        }
+        
+        function removeQuestion(questionId) {
+            const questionElement = document.getElementById(`question_${questionId}`);
+            const [testId, qIndex] = questionId.split('_').map(Number);
+            const questionsContainer = document.getElementById(`questions_${testId}`);
+            
+            if (questionsContainer.children.length > 1) {
+                questionElement.remove();
+                // Обновляем номера вопросов
+                updateQuestionNumbers(testId);
+            } else {
+                alert('В тесте должен остаться хотя бы один вопрос');
+            }
+        }
+        
+        function updateQuestionNumbers(testId) {
+            const questions = document.querySelectorAll(`#questions_${testId} .question-item`);
+            questions.forEach((question, index) => {
+                const header = question.querySelector('h4');
+                if (header) {
+                    header.textContent = `Вопрос ${index + 1}`;
+                }
+            });
+            questionCounters[testId] = questions.length;
+        }
+        
+        // Отправка формы
+        document.getElementById('courseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            // Проверка обязательных полей
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const content = document.getElementById('content').value.trim();
+            const category = document.getElementById('category').value;
+            
+            if (!title || !description || !content || !category) {
+                errorDiv.textContent = 'Заполните все обязательные поля (отмечены *)';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Сбор данных тестов
+            const tests = [];
+            document.querySelectorAll('.test-section').forEach(testSection => {
+                const testId = testSection.id.replace('test_', '');
+                const testTitle = document.getElementById(`testTitle_${testId}`)?.value.trim();
+                
+                if (!testTitle) return;
+                
+                const questions = [];
+                testSection.querySelectorAll('.question-item').forEach(questionItem => {
+                    const questionId = questionItem.id.replace('question_', '');
+                    const questionText = document.getElementById(`questionText_${questionId}`)?.value.trim();
+                    const correctAnswer = parseInt(document.getElementById(`correctAnswer_${questionId}`)?.value);
+                    
+                    const options = [];
+                    for (let i = 0; i < 4; i++) {
+                        const option = document.getElementById(`option_${questionId}_${i}`)?.value.trim();
+                        if (option) options.push(option);
+                    }
+                    
+                    if (questionText && options.length === 4 && !isNaN(correctAnswer)) {
+                        questions.push({
+                            question: questionText,
+                            options: options,
+                            correctAnswer: correctAnswer
+                        });
+                    }
+                });
+                
+                if (questions.length > 0) {
+                    tests.push({
+                        title: testTitle,
+                        questions: questions
+                    });
+                }
+            });
+            
+            // Подготовка данных курса
+            const courseData = new FormData();
+            courseData.append('title', title);
+            courseData.append('description', description);
+            courseData.append('content', content);
+            courseData.append('category', category);
+            courseData.append('tags', document.getElementById('tags').value);
+            courseData.append('youtubeUrl', document.getElementById('youtubeUrl').value);
+            courseData.append('difficulty', document.getElementById('difficulty').value);
+            
+            const estimatedTime = document.getElementById('estimatedTime').value;
+            if (estimatedTime) {
+                courseData.append('estimatedTime', estimatedTime);
+            }
+            
+            if (tests.length > 0) {
+                courseData.append('tests', JSON.stringify(tests));
+            }
+            
+            // Добавляем изображения с правильным порядком
+            uploadedImages.forEach((img, index) => {
+                courseData.append('images', img.file);
+            });
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/courses', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: courseData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    successDiv.textContent = 'Курс успешно создан!' + 
+                        (result.requiresModeration ? ' Курс отправлен на модерацию.' : ' Курс опубликован.');
+                    successDiv.style.display = 'block';
+                    
+                    // Перенаправление на страницу курса через 2 секунды
+                    setTimeout(() => {
+                        window.location.href = `/course/${result.course._id}`;
+                    }, 2000);
+                } else {
+                    errorDiv.textContent = result.error || 'Ошибка при создании курса';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                errorDiv.textContent = 'Ошибка сети. Попробуйте позже.';
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
